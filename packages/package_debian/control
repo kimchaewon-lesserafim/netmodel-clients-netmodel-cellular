@@ -1,0 +1,9 @@
+Source: netmodel-cellular
+Section: devel
+Priority: optional
+Maintainer: Softathome <support.opensource@softathome.com>
+
+Package: netmodel-cellular
+Architecture: amd64
+Depends: ${shlibs:Depends}
+Description: Network Model Cellular client

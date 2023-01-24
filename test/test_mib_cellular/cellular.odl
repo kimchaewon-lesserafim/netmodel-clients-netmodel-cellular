@@ -1,0 +1,19 @@
+object Cellular {
+    object Interface[] {
+        %unique %key string Alias;
+        string Status;
+        uint32 UpstreamMaxBitRate;
+        uint32 DownstreamMaxBitRate;
+        bool Upstream;
+    }
+}
+
+%populate {
+    object Cellular.Interface {
+        instance add("CELLULAR0") {
+            parameter UpstreamMaxBitRate = 50000;
+            parameter DownstreamMaxBitRate = 100000;
+            parameter Upstream = true;
+        }
+    }
+}

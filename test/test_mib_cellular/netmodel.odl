@@ -1,0 +1,22 @@
+object NetModel {
+    object Intf[] {
+        %unique %key string Alias;
+        string InterfacePath = "Device.Cellular.Interface.1.";
+        uint32 UpstreamMaxBitRateEnabled = 0;
+
+        void setFlag(%in %mandatory ssv_string flag,
+                     %in string condition ="",
+                     %in string traverse = "this");
+
+        void clearFlag(%in %mandatory ssv_string flag,
+                       %in string condition = "",
+                       %in string traverse = "this");
+    }
+}
+
+%populate {
+    object NetModel.Intf {
+        instance add("cellularIntf-CELLULAR0") {
+        }
+    }
+}
