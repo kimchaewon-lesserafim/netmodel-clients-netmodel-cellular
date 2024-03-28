@@ -7,3 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+
+## Release v0.1.0 - 2024-03-28(15:05:59 +0000)
+
+### New
+
+- - [Cellular] Add support of cellular interfaces
+
