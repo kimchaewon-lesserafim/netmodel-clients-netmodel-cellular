@@ -1,3 +1,8 @@
+netmodel-cellular (0.1.1) unstable; urgency=medium
+
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 02 Aug 2024 09:26:00 +0000
+
 netmodel-cellular (0.1.0) unstable; urgency=medium
 
   * - [Cellular] Add support of cellular interfaces
