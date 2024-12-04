@@ -140,6 +140,7 @@ static amxs_status_t add_parameters(amxs_sync_ctx_t* ctx) {
 
     status |= amxs_sync_object_new_copy(&obj, "Bearer.", ".", AMXS_SYNC_DEFAULT);
     status |= amxs_sync_object_add_new_copy_param(obj, "IPAddress", "IPAddress", AMXS_SYNC_DEFAULT);
+    status |= amxs_sync_object_add_new_copy_param(obj, "GatewayIPAddress", "GatewayIPAddress", AMXS_SYNC_DEFAULT);
     status |= amxs_sync_object_add_new_copy_param(obj, "SubnetMask", "SubnetMask", AMXS_SYNC_DEFAULT);
     status |= amxs_sync_object_add_new_copy_param(obj, "DNSServers", "DNSServers", AMXS_SYNC_DEFAULT);
     status |= amxs_sync_ctx_add_object(ctx, obj);
