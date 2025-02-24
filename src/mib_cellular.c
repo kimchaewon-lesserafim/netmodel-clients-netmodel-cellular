@@ -139,10 +139,23 @@ static amxs_status_t add_parameters(amxs_sync_ctx_t* ctx) {
     status |= amxs_sync_ctx_add_new_copy_param(ctx, "DownstreamMaxBitRate", "DownstreamMaxBitRateEnabled", AMXS_SYNC_DEFAULT);
 
     status |= amxs_sync_object_new_copy(&obj, "Bearer.", ".", AMXS_SYNC_DEFAULT);
-    status |= amxs_sync_object_add_new_copy_param(obj, "IPAddress", "IPAddress", AMXS_SYNC_DEFAULT);
+    status |= amxs_sync_object_add_new_copy_param(obj, "DNSServers", "DNSServers", AMXS_SYNC_DEFAULT);
+    status |= amxs_sync_ctx_add_object(ctx, obj);
+    obj = NULL;
+
+    status |= amxs_sync_object_new_copy(&obj, "Bearer.IPv4.", ".", AMXS_SYNC_DEFAULT);
+    status |= amxs_sync_object_add_new_copy_param(obj, "Address", "IPAddress", AMXS_SYNC_DEFAULT);
     status |= amxs_sync_object_add_new_copy_param(obj, "GatewayIPAddress", "GatewayIPAddress", AMXS_SYNC_DEFAULT);
     status |= amxs_sync_object_add_new_copy_param(obj, "SubnetMask", "SubnetMask", AMXS_SYNC_DEFAULT);
-    status |= amxs_sync_object_add_new_copy_param(obj, "DNSServers", "DNSServers", AMXS_SYNC_DEFAULT);
+    status |= amxs_sync_object_add_new_copy_param(obj, "MTU", "MTU", AMXS_SYNC_DEFAULT);
+    status |= amxs_sync_ctx_add_object(ctx, obj);
+    obj = NULL;
+
+    status |= amxs_sync_object_new_copy(&obj, "Bearer.IPv6.", "IPv6.", AMXS_SYNC_DEFAULT);
+    status |= amxs_sync_object_add_new_copy_param(obj, "Address", "IPAddress", AMXS_SYNC_DEFAULT);
+    status |= amxs_sync_object_add_new_copy_param(obj, "NextHop", "NextHop", AMXS_SYNC_DEFAULT);
+    status |= amxs_sync_object_add_new_copy_param(obj, "Prefix", "Prefix", AMXS_SYNC_DEFAULT);
+    status |= amxs_sync_object_add_new_copy_param(obj, "MTU", "MTU", AMXS_SYNC_DEFAULT);
     status |= amxs_sync_ctx_add_object(ctx, obj);
 
     status |= amxs_sync_ctx_add_new_param(ctx, "Upstream", "Upstream", AMXS_SYNC_ONLY_A_TO_B, amxs_sync_param_copy_trans_cb, upstream_action_cb, NULL);
