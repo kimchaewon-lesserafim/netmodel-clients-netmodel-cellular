@@ -1,3 +1,9 @@
+netmodel-cellular (0.3.0) unstable; urgency=medium
+
+  * - [CellularManager] [Middleware] IPv6 & MTU support
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 07 Mar 2025 09:08:07 +0000
+
 netmodel-cellular (0.2.0) unstable; urgency=medium
 
   * [CellularManager] MTU support
