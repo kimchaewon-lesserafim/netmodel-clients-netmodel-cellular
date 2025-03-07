@@ -146,7 +146,7 @@ static amxs_status_t ipv4_method_action_cb(const amxs_sync_entry_t* sync_entry U
 
     is_static = !string_empty(method) && (strcmp(method, "Static") == 0);
 
-    update_flag(netmodel_intf, "ipv4-routing", is_static);
+    update_flag(netmodel_intf, "cellular-ipv4-static", is_static);
 
 exit:
     amxd_path_clean(&path);
@@ -183,8 +183,8 @@ static amxs_status_t ipv6_method_action_cb(const amxs_sync_entry_t* sync_entry U
         }
     }
 
-    update_flag(netmodel_intf, "ipv6-routing", is_static);
-    update_flag(netmodel_intf, "dhcpv6", is_dhcp);
+    update_flag(netmodel_intf, "cellular-ipv6-static", is_static);
+    update_flag(netmodel_intf, "cellular-ipv6-dhcp", is_dhcp);
 
 exit:
     amxd_path_clean(&path);
@@ -256,7 +256,7 @@ int mib_removed(UNUSED const char* const function_name,
                 amxc_var_t* args,
                 UNUSED amxc_var_t* ret) {
     netmodel_unsubscribe(args, &mib);
-    update_flag(GET_CHAR(args, "object"), "upstream cellular-up ipv4-routing ipv6-routing dhcpv6", false);
+    update_flag(GET_CHAR(args, "object"), "upstream cellular-up cellular-ipv4-static cellular-ipv6-static cellular-ipv6-dhcp", false);
 
     return 0;
 }
