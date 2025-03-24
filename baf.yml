@@ -1,0 +1,74 @@
+name: netmodel-cellular
+
+short_description: "Network Model Cellular client"
+long_description: ""
+
+type: library
+category: amx
+
+urls:
+  opensource: "https://gitlab.com/prpl-foundation/components/netmodel/clients/netmodel-cellular"
+
+licenses:
+- name: "BSD-2-Clause-Patent"
+
+configs:
+  CONFIG_SAH_AMX_NETMODEL_CLIENT_CELLULAR:
+    super: True
+    default: y
+    type: bool
+    description: "Build the Network Model Cellular client"
+
+makefiles:
+  compile:
+    - directory: "src"
+  clean:
+    - directory: "src"
+    - directory: "test"
+  test:
+    - directory: "test"
+      target: "run"
+    - directory: "test"
+      target: "coverage"
+
+doc:
+  parser: "amx"
+  odl:
+
+artifacts:
+- source: "output/$(MACHINE)/*.so"
+  destination: "/usr/lib/amx/netmodel/"
+  permissions: "0755"
+  version: False
+
+dependencies:
+  compile:
+  - name: "libamxc"
+    min: "*"
+  - name: "libamxp"
+    min: "*"
+  - name: "libamxd"
+    min: "*"
+  - name: "libamxb"
+    min: "*"
+  - name: "libamxo"
+    min: "*"
+  - name: "libamxs"
+    min: "*"
+  - name: "libamxm"
+    min: "*"
+  - name: "libsahtrace"
+    min: "*"
+  - name: "libnetmodel"
+    min: "*"
+
+  runtime:
+  - name: "libamxc"
+  - name: "libamxp"
+  - name: "libamxd"
+  - name: "libamxb"
+  - name: "libamxo"
+  - name: "libamxs"
+  - name: "libamxm"
+  - name: "libsahtrace"
+  - name: "libnetmodel"
