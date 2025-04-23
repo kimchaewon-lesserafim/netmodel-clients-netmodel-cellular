@@ -68,6 +68,10 @@
 
 #include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>
+#include <amxp/amxp.h>
+#include <amxd/amxd_dm.h>
+#include <amxd/amxd_object.h>
+#include <amxd/amxd_path.h>
 #include <amxs/amxs.h>
 #include <amxm/amxm.h>
 #include <debug/sahtrace.h>
@@ -120,6 +124,74 @@ exit:
     return amxs_status_ok;
 }
 
+static amxs_status_t ipv4_method_action_cb(const amxs_sync_entry_t* sync_entry UNUSED,
+                                           amxs_sync_direction_t direction,
+                                           amxc_var_t* data,
+                                           void* priv UNUSED) {
+    amxd_path_t path;
+    const char* netmodel_intf = GET_CHAR(data, "path");
+    const char* method = GETP_CHAR(data, "parameters.Method");
+    char* last = NULL;
+    bool is_static = false;
+
+    SAH_TRACEZ_INFO(ME, "Mib action triggered");
+    amxd_path_init(&path, netmodel_intf);
+
+    when_str_empty(netmodel_intf, exit);
+    when_false((direction == amxs_sync_a_to_b), exit);
+
+    /* Remove IPv4. suffix from path to set flags */
+    last = amxd_path_get_last(&path, true);
+    netmodel_intf = amxd_path_get(&path, AMXD_OBJECT_TERMINATE);
+
+    is_static = !string_empty(method) && (strcmp(method, "Static") == 0);
+
+    update_flag(netmodel_intf, "cellular-ipv4-static", is_static);
+
+exit:
+    amxd_path_clean(&path);
+    free(last);
+    return amxs_status_ok;
+}
+
+static amxs_status_t ipv6_method_action_cb(const amxs_sync_entry_t* sync_entry UNUSED,
+                                           amxs_sync_direction_t direction,
+                                           amxc_var_t* data,
+                                           void* priv UNUSED) {
+    amxd_path_t path;
+    const char* netmodel_intf = GET_CHAR(data, "path");
+    const char* method = GETP_CHAR(data, "parameters.Method");
+    char* last = NULL;
+    bool is_static = false;
+    bool is_dhcp = false;
+
+    SAH_TRACEZ_INFO(ME, "Mib action triggered");
+    amxd_path_init(&path, netmodel_intf);
+
+    when_str_empty(netmodel_intf, exit);
+    when_false((direction == amxs_sync_a_to_b), exit);
+
+    /* Remove IPv6. suffix from path to set flags */
+    last = amxd_path_get_last(&path, true);
+    netmodel_intf = amxd_path_get(&path, AMXD_OBJECT_TERMINATE);
+
+    if(!string_empty(method)) {
+        if(strcmp(method, "Static") == 0) {
+            is_static = true;
+        } else if(strcmp(method, "DHCP") == 0) {
+            is_dhcp = true;
+        }
+    }
+
+    update_flag(netmodel_intf, "cellular-ipv6-static", is_static);
+    update_flag(netmodel_intf, "cellular-ipv6-dhcp", is_dhcp);
+
+exit:
+    amxd_path_clean(&path);
+    free(last);
+    return amxs_status_ok;
+}
+
 static amxs_status_t upstream_action_cb(const amxs_sync_entry_t* sync_entry UNUSED, amxs_sync_direction_t direction, amxc_var_t* data, void* priv UNUSED) {
     const char* netmodel_intf = GET_CHAR(data, "path");
 
@@ -135,17 +207,33 @@ static amxs_status_t add_parameters(amxs_sync_ctx_t* ctx) {
     amxs_status_t status = amxs_status_unknown_error;
     amxs_sync_object_t* obj = NULL;
 
-    status = amxs_sync_ctx_add_new_copy_param(ctx, "UpstreamMaxBitRate", "UpstreamMaxBitRateEnabled", AMXS_SYNC_DEFAULT);
-    status |= amxs_sync_ctx_add_new_copy_param(ctx, "DownstreamMaxBitRate", "DownstreamMaxBitRateEnabled", AMXS_SYNC_DEFAULT);
+    status = amxs_sync_ctx_add_new_copy_param(ctx, "UpstreamMaxBitRate", "UpstreamMaxBitRateEnabled", AMXS_SYNC_ONLY_A_TO_B);
+    status |= amxs_sync_ctx_add_new_copy_param(ctx, "DownstreamMaxBitRate", "DownstreamMaxBitRateEnabled", AMXS_SYNC_ONLY_A_TO_B);
 
-    status |= amxs_sync_object_new_copy(&obj, "Bearer.", ".", AMXS_SYNC_DEFAULT);
-    status |= amxs_sync_object_add_new_copy_param(obj, "IPAddress", "IPAddress", AMXS_SYNC_DEFAULT);
-    status |= amxs_sync_object_add_new_copy_param(obj, "SubnetMask", "SubnetMask", AMXS_SYNC_DEFAULT);
-    status |= amxs_sync_object_add_new_copy_param(obj, "DNSServers", "DNSServers", AMXS_SYNC_DEFAULT);
+    status |= amxs_sync_object_new_copy(&obj, "Bearer.", ".", AMXS_SYNC_ONLY_A_TO_B);
+    status |= amxs_sync_object_add_new_copy_param(obj, "DNSServers", "DNSServers", AMXS_SYNC_ONLY_A_TO_B);
+    status |= amxs_sync_ctx_add_object(ctx, obj);
+    obj = NULL;
+
+    status |= amxs_sync_object_new_copy(&obj, "Bearer.IPv4.", "IPv4.", AMXS_SYNC_ONLY_A_TO_B);
+    status |= amxs_sync_object_add_new_param(obj, "Method", "Method", AMXS_SYNC_ONLY_A_TO_B, amxs_sync_param_copy_trans_cb, ipv4_method_action_cb, NULL);
+    status |= amxs_sync_object_add_new_copy_param(obj, "Address", "IPAddress", AMXS_SYNC_ONLY_A_TO_B);
+    status |= amxs_sync_object_add_new_copy_param(obj, "GatewayIPAddress", "GatewayIPAddress", AMXS_SYNC_ONLY_A_TO_B);
+    status |= amxs_sync_object_add_new_copy_param(obj, "SubnetMask", "SubnetMask", AMXS_SYNC_ONLY_A_TO_B);
+    status |= amxs_sync_object_add_new_copy_param(obj, "MTU", "MTU", AMXS_SYNC_ONLY_A_TO_B);
+    status |= amxs_sync_ctx_add_object(ctx, obj);
+    obj = NULL;
+
+    status |= amxs_sync_object_new_copy(&obj, "Bearer.IPv6.", "IPv6.", AMXS_SYNC_ONLY_A_TO_B);
+    status |= amxs_sync_object_add_new_param(obj, "Method", "Method", AMXS_SYNC_ONLY_A_TO_B, amxs_sync_param_copy_trans_cb, ipv6_method_action_cb, NULL);
+    status |= amxs_sync_object_add_new_copy_param(obj, "Address", "IPAddress", AMXS_SYNC_ONLY_A_TO_B);
+    status |= amxs_sync_object_add_new_copy_param(obj, "NextHop", "NextHop", AMXS_SYNC_ONLY_A_TO_B);
+    status |= amxs_sync_object_add_new_copy_param(obj, "Prefix", "Prefix", AMXS_SYNC_ONLY_A_TO_B);
+    status |= amxs_sync_object_add_new_copy_param(obj, "MTU", "MTU", AMXS_SYNC_ONLY_A_TO_B);
     status |= amxs_sync_ctx_add_object(ctx, obj);
 
     status |= amxs_sync_ctx_add_new_param(ctx, "Upstream", "Upstream", AMXS_SYNC_ONLY_A_TO_B, amxs_sync_param_copy_trans_cb, upstream_action_cb, NULL);
-    status |= amxs_sync_ctx_add_new_param(ctx, "Status", "Status", AMXS_SYNC_DEFAULT, amxs_sync_param_copy_trans_cb, status_action_cb, ctx);
+    status |= amxs_sync_ctx_add_new_param(ctx, "Status", "Status", AMXS_SYNC_ONLY_A_TO_B, amxs_sync_param_copy_trans_cb, status_action_cb, NULL);
 
     return status;
 }
@@ -168,7 +256,7 @@ int mib_removed(UNUSED const char* const function_name,
                 amxc_var_t* args,
                 UNUSED amxc_var_t* ret) {
     netmodel_unsubscribe(args, &mib);
-    update_flag(GET_CHAR(args, "object"), "upstream cellular-up", false);
+    update_flag(GET_CHAR(args, "object"), "upstream cellular-up cellular-ipv4-static cellular-ipv6-static cellular-ipv6-dhcp", false);
 
     return 0;
 }
