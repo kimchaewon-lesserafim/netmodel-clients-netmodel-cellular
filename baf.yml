@@ -4,7 +4,7 @@ short_description: "Network Model Cellular client"
 long_description: ""
 
 type: library
-category: amx
+category: netmodel
 
 urls:
   opensource: "https://gitlab.com/prpl-foundation/components/netmodel/clients/netmodel-cellular"
